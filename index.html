@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server-Side Rendering Example</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Enhanced background with subtle pattern and gradient */
+            background-color: #e2e8f0; /* Fallback color */
+            background-image:
+                linear-gradient(to bottom right, #f0f4f8, #d9e2ec), /* Soft gradient */
+                url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="%239e9e9e" fill-opacity="0.1"%3E%3Cpath d="M30 15.232L45 23.866 45 41.134 30 49.768 15 41.134 15 23.866z"/%3E%3C/g%3E%3C/svg%3E'); /* Subtle geometric pattern */
+            background-size: cover, 60px 60px; /* Cover for gradient, tile for pattern */
+            background-blend-mode: multiply; /* Blend modes for a softer effect */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 16px; /* More rounded corners */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15); /* Stronger shadow */
+            max-width: 750px; /* Increased max-width for better layout */
+            width: 100%;
+            border: 1px solid #cbd5e0; /* Subtle border */
+            z-index: 10; /* Ensure container is above background effects */
+            position: relative; /* Needed for z-index to work */
+        }
+        h1, h2 {
+            color: #1a202c; /* Darker text for headings */
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700; /* Bolder headings */
+        }
+        form {
+            background-color: #fdfdfe; /* Slightly off-white for forms */
+            padding: 30px; /* More padding */
+            border-radius: 12px; /* Rounded corners for forms */
+            margin-bottom: 30px; /* More space between forms */
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); /* Subtle shadow for forms */
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748; /* Darker label text */
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px; /* Rounded input fields */
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease; /* Smooth transitions */
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #63b3ed;
+            box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.4); /* More prominent focus shadow */
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 14px; /* Larger buttons */
+            background-image: linear-gradient(to right, #4299e1, #63b3ed); /* Gradient background */
+            color: white;
+            border: none;
+            border-radius: 8px; /* Rounded buttons */
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-image 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 10px rgba(66, 153, 225, 0.3); /* Button shadow */
+        }
+        button:hover {
+            background-image: linear-gradient(to right, #3182ce, #4299e1); /* Darker gradient on hover */
+            transform: translateY(-2px); /* Lift effect on hover */
+            box-shadow: 0 6px 15px rgba(66, 153, 225, 0.4); /* Enhanced shadow on hover */
+        }
+        button:active {
+            transform: translateY(0); /* Press effect */
+            box-shadow: 0 2px 5px rgba(66, 153, 225, 0.2); /* Smaller shadow on active */
+        }
+        .response-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e6fffa;
+            border: 1px solid #b2f5ea;
+            border-radius: 8px;
+            color: #2c5282;
+            text-align: center;
+            font-weight: 600;
+        }
+        .response-section p {
+            margin: 0;
+        }
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.875rem;
+            margin-top: -15px; /* Adjust spacing for error messages */
+            margin-bottom: 15px; /* Adjust spacing for error messages */
+            display: block;
+            font-weight: 500;
+        }
+
+        /* Specific form background colors for visual distinction */
+        .form-get {
+            background-color: #e0f2fe; /* Light blue */
+            border-color: #90cdf4;
+        }
+        .form-post {
+            background-color: #e6fffa; /* Light green */
+            border-color: #81e6d9;
+        }
+        .form-register {
+            background-color: #ede9fe; /* Light purple */
+            border-color: #b794f4;
+        }
+
+        /* Specific button colors */
+        .btn-blue {
+            background-image: linear-gradient(to right, #4299e1, #63b3ed);
+            box-shadow: 0 4px 10px rgba(66, 153, 225, 0.3);
+        }
+        .btn-blue:hover {
+            background-image: linear-gradient(to right, #3182ce, #4299e1);
+            box-shadow: 0 6px 15px rgba(66, 153, 225, 0.4);
+        }
+
+        .btn-green {
+            background-image: linear-gradient(to right, #48bb78, #68d391);
+            box-shadow: 0 4px 10px rgba(72, 187, 120, 0.3);
+        }
+        .btn-green:hover {
+            background-image: linear-gradient(to right, #38a169, #48bb78);
+            box-shadow: 0 6px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-purple {
+            background-image: linear-gradient(to right, #805ad5, #9f7aea);
+            box-shadow: 0 4px 10px rgba(128, 90, 213, 0.3);
+        }
+        .btn-purple:hover {
+            background-image: linear-gradient(to right, #6b46c1, #805ad5);
+            box-shadow: 0 6px 15px rgba(128, 90, 213, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-5">
+    <div class="container bg-white p-8 rounded-xl shadow-lg max-w-lg w-full">
+        <h1 class="text-4xl font-extrabold text-center mb-8 text-gray-900">Interactive Forms Demo</h1>
+
+        <form action="/submit-get" method="GET" class="form-get">
+            <h2 class="text-2xl font-semibold mb-6 text-gray-800">GET Request Form</h2>
+            <label for="getName" class="block text-gray-700 text-sm font-bold mb-2">Enter your name:</label>
+            <input type="text" id="getName" name="name" placeholder="e.g., John Doe" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent mb-4">
+            <button type="submit" class="btn-blue">Submit with GET</button>
+        </form>
+
+        <form action="/submit-post" method="POST" class="form-post mt-8">
+            <h2 class="text-2xl font-semibold mb-6 text-gray-800">POST Request Form</h2>
+            <label for="postMessage" class="block text-gray-700 text-sm font-bold mb-2">Enter a message:</label>
+            <input type="text" id="postMessage" name="message" placeholder="e.g., Hello World!" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent mb-4">
+            <button type="submit" class="btn-green">Submit with POST</button>
+        </form>
+
+        <!-- New Complex Registration Form -->
+        <form action="/register" method="POST" onsubmit="return validateRegistrationForm()" class="form-register mt-8">
+            <h2 class="text-2xl font-semibold mb-6 text-gray-800">User Registration</h2>
+
+            <label for="regUsername" class="block text-gray-700 text-sm font-bold mb-2">Username:</label>
+            <input type="text" id="regUsername" name="username" placeholder="Choose a username" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent mb-1">
+            <span id="usernameError" class="error-message"></span>
+
+            <label for="regEmail" class="block text-gray-700 text-sm font-bold mb-2">Email:</label>
+            <input type="email" id="regEmail" name="email" placeholder="your@example.com" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent mb-1">
+            <span id="emailError" class="error-message"></span>
+
+            <label for="regPassword" class="block text-gray-700 text-sm font-bold mb-2">Password:</label>
+            <input type="password" id="regPassword" name="password" placeholder="Min 6 characters" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent mb-1">
+            <span id="passwordError" class="error-message"></span>
+
+            <label for="regConfirmPassword" class="block text-gray-700 text-sm font-bold mb-2">Confirm Password:</label>
+            <input type="password" id="regConfirmPassword" name="confirmPassword" placeholder="Re-enter password" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent mb-1">
+            <span id="confirmPasswordError" class="error-message"></span>
+
+            <label for="regAge" class="block text-gray-700 text-sm font-bold mb-2">Age:</label>
+            <input type="number" id="regAge" name="age" placeholder="Must be 18 or older" min="1" class="shadow-sm appearance-none border rounded w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent mb-1">
+            <span id="ageError" class="error-message"></span>
+
+            <button type="submit" class="btn-purple mt-4">Register</button>
+        </form>
+    </div>
+
+    <script>
+        // Function to display an error message for a specific field
+        function displayError(fieldId, message) {
+            const errorElement = document.getElementById(fieldId + 'Error');
+            if (errorElement) {
+                errorElement.textContent = message;
+            }
+        }
+
+        // Function to clear all error messages
+        function clearErrors() {
+            const errorElements = document.querySelectorAll('.error-message');
+            errorElements.forEach(el => el.textContent = '');
+        }
+
+        // Client-side validation for the registration form
+        function validateRegistrationForm() {
+            clearErrors(); // Clear previous errors
+
+            let isValid = true;
+
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const age = document.getElementById('regAge').value;
+
+            if (username === '') {
+                displayError('regUsername', 'Username is required.');
+                isValid = false;
+            }
+
+            if (email === '') {
+                displayError('regEmail', 'Email is required.');
+                isValid = false;
+            } else if (!/\S+@\S+\.\S+/.test(email)) {
+                displayError('regEmail', 'Invalid email format.');
+                isValid = false;
+            }
+
+            if (password === '') {
+                displayError('regPassword', 'Password is required.');
+                isValid = false;
+            } else if (password.length < 6) {
+                displayError('regPassword', 'Password must be at least 6 characters.');
+                isValid = false;
+            }
+
+            if (confirmPassword === '') {
+                displayError('regConfirmPassword', 'Confirm password is required.');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                displayError('regConfirmPassword', 'Passwords do not match.');
+                isValid = false;
+            }
+
+            if (age === '') {
+                displayError('regAge', 'Age is required.');
+                isValid = false;
+            } else {
+                const ageNum = parseInt(age, 10);
+                if (isNaN(ageNum) || ageNum < 18) {
+                    displayError('regAge', 'You must be 18 or older.');
+                    isValid = false;
+                }
+            }
+
+            return isValid; // Prevent form submission if validation fails
+        }
+    </script>
+</body>
+</html>
